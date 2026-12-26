@@ -1,0 +1,19 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Trip</title>
+<style>html,body{margin:0;height:100%;font-family:system-ui,'Malgun Gothic',sans-serif;background:#f4f5f7}#lock{max-width:340px;margin:20vh auto;padding:20px;background:#fff;border-radius:12px;box-shadow:0 1px 4px #0003;text-align:center}input[type=password],input[type=text]{width:90%;padding:10px;font-size:16px;margin:10px 0}button{padding:10px 18px;font-size:16px;background:#1a3a6b;color:#fff;border:0;border-radius:8px}#msg{color:#c00;min-height:1.2em}iframe{border:0;width:100%;height:100%;display:none}</style></head><body>
+<div id="lock"><h3>암호를 입력하세요</h3><input id="pw" type="password" autocomplete="off" autofocus><br><label><input type="checkbox" id="rem" checked> 이 기기에서 기억하기</label><br><br><button id="go">열기</button><div id="msg"></div></div>
+<iframe id="f" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" allow="geolocation"></iframe>
+<script>
+const S="__S__",I="__I__",C="__C__";
+const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function open_(pw){
+ const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(S),iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u(I)},key,u(C));
+ window.__tp=pw; // 가족 메모 암호화에 사이트 안쪽(iframe)에서 써요
+ const f=document.getElementById('f');f.srcdoc=new TextDecoder().decode(pt);f.style.display='block';document.getElementById('lock').style.display='none';
+}
+async function tryPw(pw,save){document.getElementById('msg').textContent='확인 중...';try{await open_(pw);if(save){try{localStorage.setItem('k',pw)}catch(e){}}}catch(e){document.getElementById('msg').textContent='암호가 맞지 않아요';try{localStorage.removeItem('k')}catch(e){}}}
+document.getElementById('go').onclick=()=>tryPw(document.getElementById('pw').value.trim(),document.getElementById('rem').checked);
+document.getElementById('pw').onkeydown=e=>{if(e.key==='Enter')document.getElementById('go').click()};
+try{const k=localStorage.getItem('k');if(k)tryPw(k,false)}catch(e){}
+</script></body></html>

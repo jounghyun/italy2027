@@ -8,11 +8,10 @@ try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } c
 $repo = $PSScriptRoot
 $account = 'JOUNGHYUN'
 
-function Test-TripFolder($p) { $p -and (Test-Path -LiteralPath "$p\README.md") -and (Test-Path -LiteralPath "$p\_src\build.ps1") -and (Test-Path -LiteralPath "$p\Data") }
+. (Join-Path $PSScriptRoot "code\drive.ps1")
 
 # 1. 열려 있는 구글 드라이브 찾기 (드라이브 문자 또는 사용자 폴더)
-$bases = @([IO.DriveInfo]::GetDrives() | Where-Object { $_.IsReady } | ForEach-Object { $_.Name.TrimEnd('\') }) + $env:USERPROFILE
-$drives = @(foreach ($b in $bases) { foreach ($n in '내 드라이브', 'My Drive') { if (Test-Path -LiteralPath "$b\$n") { "$b\$n" } } })
+$drives = @(Get-MyDrives)
 if (-not $DrivePath) {
   $found = @($drives | ForEach-Object { "$_\italy2027" } | Where-Object { Test-TripFolder $_ })
   if ($found.Count -gt 1) { Write-Host '[폴더가 여러 개] -DrivePath 로 하나를 골라 주세요:'; $found; exit 5 }
@@ -40,10 +39,10 @@ if (-not (Test-TripFolder $DrivePath)) {
   exit 3
 }
 
-# 3. 미리보기 서버 설정: 드라이브의 serve.ps1 을 바로 실행한다 (이 PC 전용, 커밋되지 않음)
+# 3. 미리보기 서버 설정: 레포의 코드로 드라이브의 미리보기를 보여 준다 (이 PC 전용, 커밋되지 않음)
 $cfg = [ordered]@{ version = '0.0.1'; configurations = @([ordered]@{
   name = 'trip-local'; runtimeExecutable = 'powershell'
-  runtimeArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$DrivePath\_src\serve.ps1", '-Repo', $repo); port = 8765 }) }
+  runtimeArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'code/serve.ps1', '-DrivePath', $DrivePath); port = 8765 }) }
 $null = New-Item -ItemType Directory -Force "$repo\.claude"
 [IO.File]::WriteAllText("$repo\.claude\launch.json", ($cfg | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding $false))
 

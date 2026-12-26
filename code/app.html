@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2027 Italy</title>
+<style>
+:root{
+  --flight:#1971c2;--train:#e8590c;--tour:#2f9e44;--visit:#7048e8;--meal:#d6336c;--hotel:#0c8599;--move:#868e96;
+  --bg:#f3f4f7;--card:#fff;--ink:#1f2328;--sub:#667085;--line:#e6e8ee;--navy:#173a6a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:15px;line-height:1.45}
+a{color:inherit}
+header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:10px 14px 8px}
+header .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;max-width:760px;margin:auto}
+header h1{margin:0;font-size:17px;font-weight:700}
+header .clock{font-size:12px;opacity:.85;text-align:right}
+main{max-width:760px;margin:auto;padding:12px 12px 96px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;max-width:130px;border:0;background:none;padding:8px 0 9px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav.tabs button .ic{font-size:19px;line-height:1}
+nav.tabs button.on{color:var(--navy);font-weight:700}
+.page{display:none}.page.on{display:block}
+h2{font-size:16px;margin:18px 2px 8px}
+h2:first-child{margin-top:4px}
+.card{background:var(--card);border-radius:14px;box-shadow:0 1px 3px #0000001a;padding:12px 14px;margin-bottom:10px}
+.muted{color:var(--sub);font-size:13px}
+.small{font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.badge{display:inline-block;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700;vertical-align:1px;margin-left:4px;white-space:nowrap}
+.b-ok{background:#d3f9d8;color:#2b8a3e}.b-todo{background:#ffe3e3;color:#c92a2a}.b-check{background:#fff3bf;color:#a15c00}.b-opt{background:#f1f3f5;color:#495057}.b-rec{background:#fff0f6;color:#c2255c}
+.btn{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:9px;padding:6px 10px;font-size:13px;font-weight:600;background:#e7f0ff;color:#1a56b8;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.solid{background:#1a73e8;color:#fff}
+.btn.gray{background:#f1f3f5;color:#333}
+/* timeline */
+.tl{position:relative}
+.item{display:flex;gap:10px;align-items:stretch;background:var(--card);border-radius:12px;box-shadow:0 1px 2px #0000001a;margin:0 0 2px;overflow:hidden}
+.item .bar{width:6px;flex:none}
+.item .tm{flex:none;width:52px;padding:10px 0 10px 2px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.item .tm .end{display:block;font-weight:500;font-size:12px;color:var(--sub)}
+.item .tm .tz{display:block;font-weight:600;font-size:10px;color:#a15c00}
+.item .bd{flex:1;padding:9px 10px 10px 0;min-width:0}
+.item .tt{font-weight:650;font-size:15px}
+.item .cat{font-size:11px;font-weight:700;margin-bottom:1px}
+.item .nt{font-size:13px;color:var(--sub);margin-top:2px}
+.item .pl{font-size:12.5px;color:#444;margin-top:3px}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.item .ptip{font-size:12.5px;color:#7a4b00;margin-top:2px}
+.item .tkt{font-size:13px;color:#5a3d00;background:#fff4d6;border:1px solid #f0d9a8;border-radius:8px;padding:5px 8px;margin-top:5px;line-height:1.45}
+.item.rec{background:#fffcf0}
+.alts{display:flex;flex-direction:column;gap:6px;margin-top:7px}
+.alt{background:#f8f9fa;border:1px solid var(--line);border-radius:10px;padding:7px 9px}
+.alt .an{font-weight:650;font-size:14px}
+.alt .ap{font-size:12.5px;color:var(--sub);margin-top:1px}
+.alt .acts{margin-top:6px}
+.item .ck{flex:none;display:flex;align-items:flex-start;padding:10px 10px 0 0}
+.item .ck input{width:20px;height:20px}
+.item.done{opacity:.55}.item.done .tt{text-decoration:line-through}
+.item.now{outline:3px solid #f59f00}
+.item.next{outline:2px dashed #f59f00}
+.flag{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:#f59f00;border-radius:6px;padding:1px 6px;margin-right:4px}
+.go{display:flex;gap:8px;align-items:flex-start;margin:0 0 2px 22px;padding:6px 10px 6px 12px;border-left:3px dotted #adb5bd;font-size:13px;color:#495057}
+.go .gi{font-size:16px;line-height:1.2}
+.go b{color:#212529}
+.go.est{color:#868e96}
+.gap{height:8px}
+/* day list */
+.day{margin-bottom:10px}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border-radius:14px;box-shadow:0 1px 3px #0000001a;padding:11px 14px;cursor:pointer}
+.dh .d1{font-weight:800}
+.dh .d2{font-size:13px;color:var(--sub)}
+.day.today .dh{background:#fff4e6;outline:2px solid #f59f00}
+.day .dbody{display:none;padding:8px 0 4px}
+.day.open .dbody{display:block}
+.dtools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.dtips{background:#fff8e6;border:1px solid #f0d9a8;border-radius:12px;padding:8px 12px;margin:8px 0 4px;font-size:13.5px;color:#5a3d00}
+.dtips b{display:block;margin-bottom:2px}
+.dtips li{margin:4px 0 4px -4px}
+.dtips ul{margin:0;padding-left:18px}
+.mapopen .btn{flex:1;justify-content:center;white-space:nowrap}
+.ov{width:100%;border-collapse:collapse;font-size:13px}
+.ov td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.ov td:first-child{white-space:nowrap;font-weight:700}
+.ov tr.today td{background:#fff4e6}
+/* bookings */
+.bk{display:flex;gap:10px;align-items:flex-start}
+.bk .ico{font-size:22px;line-height:1.1}
+.bk .main{flex:1;min-width:0}
+.bk .t1{font-weight:700}
+.route{display:flex;align-items:center;gap:8px;margin:4px 0;font-variant-numeric:tabular-nums}
+.route .tm{font-weight:800;font-size:17px}
+.route .arrow{color:var(--sub)}
+.warn{background:#fff3bf;border-radius:8px;padding:6px 9px;font-size:13px;margin-top:6px;color:#7a4b00}
+/* todo */
+.todo{display:flex;gap:10px;align-items:flex-start}
+.todo input{width:20px;height:20px;margin-top:2px;flex:none}
+.todo.done .tt{text-decoration:line-through;color:var(--sub)}
+.due{font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.due.late{background:#ffe3e3;color:#c92a2a}.due.soon{background:#fff3bf;color:#a15c00}.due.later{background:#e7f5ff;color:#1864ab}
+/* map */
+.gwrap{height:55vh;min-height:320px;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px #0000001a;background:#e9ecef}
+.gwrap iframe{width:100%;height:100%;border:0;display:block}
+.prow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:#fff;border-radius:12px;padding:8px 10px;margin-bottom:6px;box-shadow:0 1px 2px #0000001a}
+.prow.focus{outline:2px solid #f59f00}
+.prow .pm{flex:1;min-width:0;font-size:14px}
+.prow .pa{flex-basis:100%;display:flex;gap:5px}
+.prow .pa .btn{flex:1;min-width:0;justify-content:center;padding:7px 3px;font-size:12.5px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.num{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;color:#fff;font-size:12px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 3px #0006}
+.hero{background:linear-gradient(135deg,#173a6a,#2c5fa8);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+.hero .big{font-size:28px;font-weight:800}
+.hero .sm{opacity:.85;font-size:13px}
+.dnav{position:sticky;top:52px;z-index:10;display:flex;align-items:center;gap:8px;background:var(--bg);padding:4px 0 10px}
+.dnav .nt{flex:1;min-width:0;font-weight:800;font-size:15px;padding-left:2px}
+.dnav .ng{flex:none;display:flex;background:#fff;border-radius:12px;box-shadow:0 1px 3px #0000001a;overflow:hidden}
+.dnav .nv{height:40px;min-width:44px;border:0;background:none;font-size:15px;cursor:pointer;padding:0 10px}
+.dnav .nv+.nv{border-left:1px solid var(--line)}
+.dnav .nv:disabled{opacity:.3;cursor:default}
+.dnav .nv.tdy{font-size:14px;font-weight:700;color:#1a56b8}
+.dnav .nv.tdy.on{background:#1a73e8;color:#fff}
+details.tip{background:#fff;border-radius:12px;box-shadow:0 1px 2px #0000001a;margin-bottom:8px;padding:10px 14px}
+details.tip summary{font-weight:700;cursor:pointer}
+details.tip li{margin:5px 0;font-size:14px}
+.tel{font-weight:800;text-decoration:none;color:#1a56b8}
+/* weather (Windy) */
+.wx .wh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wx .wh b{margin-right:auto}
+.wx iframe{width:100%;height:187px;border:0;display:block;border-radius:10px;margin-top:8px;background:#e9ecef}
+.wx .muted{margin-top:6px}
+/* family memos */
+.memos:empty{display:none}
+.memo{background:#fff9db;border-left:3px solid #fab005;border-radius:8px;padding:6px 9px;margin-top:6px;font-size:14px}
+.memo .mti{font-size:12px;font-weight:700;color:#a15c00}
+.memo .mtx{white-space:pre-wrap;word-break:break-word}
+.memo .mmeta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 6px;align-items:center;font-size:11.5px;color:#7a6a3a;margin-top:3px}
+.memo .mb{border:0;background:none;color:#1a56b8;font-size:12.5px;font-weight:600;padding:3px 5px;cursor:pointer}
+.memo .mb.warnb{color:#c92a2a}
+.medit{margin-top:8px;background:#fff;border:1.5px solid #fab005;border-radius:10px;padding:8px}
+.medit textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:7px;resize:vertical}
+.medit .mrow{display:flex;gap:6px;margin-top:6px;align-items:center}
+.medit .mname{flex:1;min-width:0;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.medit .merr{font-size:12.5px;color:#c92a2a;margin-top:4px}
+.orph{background:#fffdf3}
+</style>
+</head>
+<body>
+<header><div class="row"><h1>🇮🇹 2027 Italy</h1><div class="clock" id="clock"></div></div></header>
+<main>
+  <section class="page" id="p-today"></section>
+  <section class="page" id="p-plan"></section>
+  <section class="page" id="p-map">
+    <div class="chips" id="mapChips"></div>
+    <div class="gwrap"><iframe id="gmap" title="구글 마이맵" loading="lazy" allowfullscreen></iframe></div>
+    <div class="dtools mapopen"><a class="btn solid" id="gmapOpen" target="_blank" rel="noopener" href="#">마이맵에서 크게 보기 ↗</a><a class="btn" id="gearthOpen" target="_blank" rel="noopener" href="#">구글 어스로 보기 ↗</a></div>
+    <div class="muted small" style="margin:6px 2px 12px">지도가 바로 안 보이면 몇 초 기다려 주세요. 위 버튼을 누르면 그날 동선을 구글 마이맵이나 구글 어스(3D)에서 크게 볼 수 있어요.</div>
+    <div id="plist"></div>
+  </section>
+  <section class="page" id="p-book"></section>
+  <section class="page" id="p-todo"></section>
+  <section class="page" id="p-info"></section>
+</main>
+<nav class="tabs" id="tabs"></nav>
+<script>
+const BASE=/*BASE*/null;
+const DAYS=/*DAYS*/null;
+const P=BASE.places;
+const CAT={
+  flight:{n:'항공',i:'✈️'},train:{n:'기차',i:'🚆'},tour:{n:'가이드 투어',i:'🧑‍🏫'},
+  visit:{n:'관광지',i:'🏛️'},meal:{n:'식사·카페',i:'🍽️'},hotel:{n:'호텔',i:'🏨'},move:{n:'이동·공항',i:'🧳'}
+};
+const MODE={walk:['🚶','도보'],metro:['🚇','지하철'],bus:['🚌','버스'],taxi:['🚕','택시'],train:['🚆','기차'],boat:['⛴️','수상버스'],flight:['✈️','비행기']};
+const ST={ok:['확정','b-ok'],todo:['미예약','b-todo'],check:['확인 필요','b-check'],opt:['후보','b-opt']};
+const WD=['일','월','화','수','목','금','토'];
+const NUM='①②③④⑤⑥';
+const css=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim()||'#888';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* ---------- storage ---------- */
+let store={};try{store=JSON.parse(localStorage.getItem('it27v2')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('it27v2',JSON.stringify(store))}catch(e){}}
+
+/* ---------- time ---------- */
+let preview=null; // 'YYYY-MM-DDTHH:MM' (Rome)
+function fmt(tz){return new Intl.DateTimeFormat('sv-SE',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).replace(' ','T');}
+function shiftKST(rome){ // Rome (UTC+1 in Jan) -> KST (UTC+9): +8h
+  const d=new Date(rome+':00Z');d.setUTCHours(d.getUTCHours()+8);return d.toISOString().slice(0,16);}
+function nowRome(){return preview||fmt('Europe/Rome');}
+function nowKST(){return preview?shiftKST(preview):fmt('Asia/Seoul');}
+const mins=t=>{const m=/^(\d\d):(\d\d)/.exec(t||'');return m?(+m[1])*60+(+m[2]):null;};
+function dlabel(date){const d=new Date(date+'T12:00:00Z');return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+'('+WD[d.getUTCDay()]+')';}
+function daysBetween(a,b){return Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/864e5);}
+// 출발 전에는 한국 날짜, 여행 중에는 이탈리아 날짜 기준
+function homeDate(){const k=nowKST().slice(0,10);return k<BASE.trip.start?k:nowRome().slice(0,10);}
+function todayDay(){
+  const r=nowRome().slice(0,10),k=nowKST().slice(0,10);
+  let d=DAYS.find(x=>x.date===r);
+  if(!d&&k===BASE.trip.start) d=DAYS[0];
+  return d||null;
+}
+
+/* ---------- links ---------- */
+function q(key){const p=P[key];return p?(p.q||p.n):key;}
+function mapsSearch(query){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query);}
+// origin 이 없으면 현재 위치에서 출발 (길찾기), 있으면 그 장소에서 출발 (경로보기)
+function mapsDir(query,mode,origin){
+  const tm={walk:'walking',metro:'transit',bus:'transit',train:'transit',boat:'transit',taxi:'driving'}[mode]||'walking';
+  return 'https://www.google.com/maps/dir/?api=1'+(origin?'&origin='+encodeURIComponent(origin):'')+'&destination='+encodeURIComponent(query)+'&travelmode='+tm;}
+// 구글 어스: 장소 이름으로 찾고, 약 600m 거리에서 비스듬히(3D) 내려다보는 시점으로 열어요
+function earthUrl(p){return 'https://earth.google.com/web/search/'+encodeURIComponent(p.q||p.n)+'/@'+p.lat+','+p.lng+',50a,600d,35y,0h,60t,0r';}
+// 마이맵 범례의 "Google 어스에서 보기"와 같은 링크: data= 는 마이맵 ID를 담은 고정 형식 protobuf(base64url)
+function earthMapUrl(mid,v){
+  const id=new TextEncoder().encode(mid),n=id.length;
+  const bytes=[0x0a,4,0x42,2,8,1,0x32,n+8,0x0a,n+6,0x0a,n+4,0x0a,n,...id,0x20,2,0x3a,3,0x0a,1,0x30,0x42,2,8,0,0x4a,8,8,0xe3,0xf8,0x84,0xbc,6,0x10,1];
+  const data=btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const cam=v?'@'+v.lat.toFixed(5)+','+v.lng.toFixed(5)+',0a,'+Math.round(1e8*Math.cos(v.lat*Math.PI/180)/Math.pow(2,v.z))+'d,35y,0h,0t,0r/':'';
+  return 'https://earth.google.com/web/'+cam+'data='+data+'?utm_source=mymaps';
+}
+function hav(a,b){const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lng-a.lng)*r/2)**2;return 12742000*Math.asin(Math.sqrt(x));}
+
+/* ---------- day points (map & route) ---------- */
+function dayPoints(d){
+  const pts=[];const push=(key,it,k,label)=>{if(!key||!P[key])return;if(pts.length&&pts[pts.length-1].key===key)return;pts.push({key,it,k,label});};
+  const first=d.items.find(it=>it.p);
+  if(d.start&&(!first||first.p!==d.start)) push(d.start,null,'hotel','출발: '+P[d.start].n);
+  d.items.forEach(it=>{
+    push(it.p,it,it.k,it.title);
+    (it.ps||[]).forEach(k=>push(k,it,it.k,P[k].n));
+    // 택1 후보는 모두 지도에 표시 (번호는 마이맵 KML과 같은 순서)
+    (it.alt||[]).filter(k=>P[k]).forEach((k,i)=>push(k,it,it.k,'택1 '+NUM[i]+' '+P[k].n));
+    if(it.to) push(it.to,it,it.k,'도착: '+P[it.to].n);
+  });
+  return pts;
+}
+
+/* ---------- item rendering ---------- */
+function goRow(it,prevLoc){
+  if(it.go){
+    const m=MODE[it.go.m]||['➡️','이동'];
+    let d=it.go.d;if(d.indexOf(m[1]+' ')===0)d=d.slice(m[1].length+1);
+    return '<div class="go"><span class="gi">'+m[0]+'</span><div><b>'+m[1]+'</b>'+(it.go.t?' · <b>'+esc(it.go.t)+' 출발</b>':'')+'<br>'+esc(d)+'</div></div>';
+  }
+  if(it.p&&prevLoc&&it.p!==prevLoc&&P[it.p]&&P[prevLoc]){
+    const m=hav(P[prevLoc],P[it.p]);if(m<80)return '';
+    const min=Math.max(1,Math.round(m*1.3/75));
+    return '<div class="go est"><span class="gi">🚶</span><div>도보 약 '+min+'분 (거리 기준 추정)</div></div>';
+  }
+  return '';
+}
+// 날짜별 팁: 바꿔 볼 만한 점 (days.json 의 tips)
+function dayTipsHTML(d){
+  if(!d.tips||!d.tips.length)return '';
+  return '<div class="dtips"><b>💡 이날 팁 · 바꿔 볼 만한 점</b><ul>'+d.tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>';
+}
+// 경로: 바로 앞 장소 → 이 장소 (같은 곳이거나 80m 안이면 숨김)
+function routeBtn(prevLoc,k,mode){
+  if(!prevLoc||!P[prevLoc]||!P[k]||prevLoc===k||hav(P[prevLoc],P[k])<80)return '';
+  return '<a class="btn" target="_blank" rel="noopener" href="'+mapsDir(q(k),mode,q(prevLoc))+'">경로</a>';
+}
+function itemHTML(d,it,idx,flag,prevLoc){
+  const key=d.date+'#'+idx,done=!!store[key];
+  const color=css(it.k),cat=CAT[it.k]||CAT.move;
+  const st=(it.st?'<span class="badge '+ST[it.st][1]+'">'+ST[it.st][0]+'</span>':'')+(it.rec?'<span class="badge b-rec">👍 지인 추천</span>':'');
+  let place='';
+  if(it.p&&P[it.p]) place=(it.to?'📍 '+esc(P[it.p].n)+' → '+esc(P[it.to].n):'📍 '+esc(P[it.p].n))+(P[it.p].tip?'<div class="ptip">💡 '+esc(P[it.p].tip)+'</div>':'');
+  if(it.ps) place+=(place?'<br>':'')+'📍 '+it.ps.map(k=>esc(P[k].n)).join(' · ');
+  // 택1 후보: 번호, 이름, 팁, 후보별 길찾기·지도
+  const alts=(it.alt||[]).filter(k=>P[k]);
+  const altH=alts.length?'<div class="alts">'+alts.map((k,i)=>'<div class="alt"><div class="an">'+NUM[i]+' '+esc(P[k].n)+'</div>'
+    +(P[k].tip?'<div class="ap">💡 '+esc(P[k].tip)+'</div>':'')
+    +'<div class="acts"><button class="btn gray" data-map="'+d.date+'" data-key="'+k+'">지도</button>'
+    +'<a class="btn solid" target="_blank" rel="noopener" href="'+mapsDir(q(k),it.go&&it.go.m)+'">길찾기</a>'
+    +routeBtn(prevLoc,k,it.go&&it.go.m)+'</div></div>').join('')+'</div>':'';
+  // 버튼 순서: 지도 · 길찾기 · 경로 · 메모 (기차·비행기는 출발역/공항 기준)
+  const pk=it.p&&P[it.p]?it.p:(it.ps||[]).find(k=>P[k]);
+  let acts='';
+  if(pk) acts+='<button class="btn gray" data-map="'+d.date+'" data-key="'+pk+'">지도</button>';
+  if(it.q&&!pk) acts+='<a class="btn gray" target="_blank" rel="noopener" href="'+mapsSearch(it.q)+'">식당 정보</a>';
+  const dest=pk?q(pk):it.q;
+  if(dest) acts+='<a class="btn solid" target="_blank" rel="noopener" href="'+mapsDir(dest,it.go&&it.go.m)+'">길찾기</a>';
+  if(pk) acts+=routeBtn(prevLoc,pk,it.go&&it.go.m);
+  const mkey=memoKey(d,it);
+  if(memoOn()) acts+='<button class="btn gray" data-mnew="'+esc(mkey)+'" data-mdate="'+d.date+'" data-mti="'+esc(it.title)+'">📝 메모</button>';
+  return '<div class="item'+(done?' done':'')+(it.rec?' rec':'')+(flag==='now'?' now':flag==='next'?' next':'')+'">'
+    +'<div class="bar" style="background:'+color+'"></div>'
+    +'<div class="tm">'+esc(it.t)+(it.e?'<span class="end">~'+esc(it.e)+'</span>':'')+(it.kst?'<span class="tz">한국</span>':'')+'</div>'
+    +'<div class="bd"><div class="cat" style="color:'+color+'">'+cat.i+' '+cat.n+st+'</div>'
+    +'<div class="tt">'+(flag==='now'?'<span class="flag">지금</span>':flag==='next'?'<span class="flag">다음</span>':'')+esc(it.title)+'</div>'
+    +(it.note?'<div class="nt">'+esc(it.note)+'</div>':'')
+    +(it.tk?'<div class="tkt">🎫 '+esc(it.tk)+'</div>':'')
+    +(place?'<div class="pl">'+place+'</div>':'')
+    +altH
+    +(acts?'<div class="acts">'+acts+'</div>':'')
+    +'<div class="memos">'+memosFor(mkey).map(m=>memoHTML(m)).join('')+'</div></div>'
+    +'<div class="ck"><input type="checkbox" data-done="'+key+'"'+(done?' checked':'')+' aria-label="완료"></div></div>';
+}
+function timelineHTML(d,withFlags){
+  let cur=-1,nxt=-1;
+  if(withFlags){
+    const r=nowRome(),k=nowKST();
+    d.items.forEach((it,i)=>{const now=it.kst?k:r;if(now.slice(0,10)!==d.date&&!(it.kst&&d.date===BASE.trip.start))return;
+      const m=mins(it.t),n=mins(now.slice(11));if(m!=null&&m<=n)cur=i;});
+    nxt=cur+1<d.items.length?cur+1:-1;
+    if(cur>=0){const it=d.items[cur],e=mins(it.e);const n=mins((it.kst?k:r).slice(11));if(e!=null&&n>e)cur=-1;}
+  }
+  let h='<div class="tl">',prevLoc=null;
+  d.items.forEach((it,i)=>{
+    h+=goRow(it,prevLoc);
+    h+=itemHTML(d,it,i,i===cur?'now':i===nxt?'next':'',prevLoc||d.start);
+    h+='<div class="gap"></div>';
+    if(it.to)prevLoc=it.to;else if(it.p)prevLoc=it.p;else if(it.alt&&P[it.alt[0]])prevLoc=it.alt[0];
+  });
+  // 일정 제목이 바뀌어 자리를 잃은 메모는 그날 맨 아래에 모아 보여요
+  const orph=MEMOS.filter(m=>m.d===d.date&&!d.items.some(it=>memoKey(d,it)===m.k));
+  if(orph.length)h+='<div class="card orph"><div class="muted small">📝 바뀐 일정에 남긴 메모</div>'+orph.map(m=>memoHTML(m,true)).join('')+'</div>';
+  return h+'</div>';
+}
+
+/* ---------- 가족 메모 (본인 구글 시트에 암호문으로 저장, 모두에게 보임) ---------- */
+const MEMO_API=BASE.trip.memo||'';
+let MEMOS=[],memoSig='',memoEdit=null,memoKeyP=null;
+function memoPw(){try{return window.parent!==window?window.parent.__tp:null}catch(e){return null}}
+function memoOn(){return !!(MEMO_API&&memoPw());}
+function memoKey(d,it){return d.date+'|'+it.title;}
+function memosFor(k){return MEMOS.filter(m=>m.k===k);}
+const memoEditing=()=>!!document.querySelector('.medit');
+function memoKeys(){
+  if(!memoKeyP)memoKeyP=(async()=>{
+    const te=new TextEncoder();
+    const km=await crypto.subtle.importKey('raw',te.encode(memoPw()),'PBKDF2',false,['deriveBits']);
+    const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode('italy2027-memo-v1'),iterations:100000,hash:'SHA-256'},km,512));
+    const key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
+    return {key,tk:Array.from(bits.slice(32),x=>x.toString(16).padStart(2,'0')).join('')};
+  })();
+  return memoKeyP;
+}
+async function memoEnc(o){
+  const {key}=await memoKeys(),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o))));
+  const all=new Uint8Array(12+ct.length);all.set(iv);all.set(ct,12);
+  let s='';all.forEach(x=>s+=String.fromCharCode(x));return 'v1.'+btoa(s);
+}
+async function memoDec(s){
+  const {key}=await memoKeys(),a=Uint8Array.from(atob(s.slice(3)),c=>c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},key,a.slice(12))));
+}
+// 서버에 요청하고, 돌아온 전체 메모 목록으로 MEMOS 를 바꿔요. 목록이 달라졌으면 true
+async function memoCall(body){
+  const {tk}=await memoKeys();
+  const r=await fetch(MEMO_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({tk},body))});
+  const j=await r.json();if(!j.ok)throw new Error(j.err||'fail');
+  const list=[];
+  for(const row of j.rows){try{const m=await memoDec(row.data);m.id=row.id;list.push(m);}catch(e){}}
+  list.sort((a,b)=>(a.c||0)-(b.c||0));
+  MEMOS=list;
+  const sig=j.rows.map(x=>x.id+':'+x.u).join(',');
+  if(sig===memoSig)return false;
+  memoSig=sig;return true;
+}
+function renderMemoPages(){renderToday();renderPlan();}
+async function memoLoad(){
+  if(!memoOn()||memoEditing())return;
+  try{if(await memoCall({a:'list'})&&!memoEditing())renderMemoPages();}catch(e){}
+}
+const pad2=n=>String(n).padStart(2,'0');
+function memoTime(ms){const d=new Date(ms);return (d.getMonth()+1)+'/'+d.getDate()+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());}
+function memoHTML(m,withTitle){
+  return '<div class="memo">'+(withTitle?'<div class="mti">'+esc(m.ti||'')+'</div>':'')
+    +'<div class="mtx">'+esc(m.txt)+'</div>'
+    +'<div class="mmeta"><span>'+esc(m.by||'?')+' · '+memoTime(m.c)+(m.eb?' · '+esc(m.eb)+' 수정 '+memoTime(m.e):'')+'</span>'
+    +'<span><button class="mb" data-medit="'+m.id+'">수정</button><button class="mb" data-mdel="'+m.id+'">삭제</button></span></div></div>';
+}
+function memoClose(){document.querySelectorAll('.medit').forEach(x=>x.remove());memoEdit=null;}
+function memoOpen(anchor,asChild,opts){
+  memoClose();memoEdit=opts;
+  const old=opts.id?MEMOS.find(x=>x.id===opts.id):null;
+  const el=document.createElement('div');el.className='medit';
+  el.innerHTML='<textarea rows="3" maxlength="1000" placeholder="메모를 남겨 주세요 (가족 모두에게 보여요)"></textarea>'
+    +'<div class="mrow"><input class="mname" maxlength="10" placeholder="내 이름 (예: 아빠)"><button class="btn solid" data-msave>저장</button><button class="btn gray" data-mcancel>취소</button></div><div class="merr"></div>';
+  el.querySelector('textarea').value=old?old.txt:'';
+  let nm='';try{nm=localStorage.getItem('memoName')||''}catch(e){}
+  el.querySelector('.mname').value=nm;
+  if(asChild)anchor.appendChild(el);else anchor.after(el);
+  el.querySelector('textarea').focus();
+}
+async function memoSave(btn){
+  const el=btn.closest('.medit'),o=memoEdit,err=el.querySelector('.merr');
+  const txt=el.querySelector('textarea').value.trim(),name=el.querySelector('.mname').value.trim();
+  if(!txt){err.textContent='내용을 적어 주세요';return;}
+  if(!name){err.textContent='이름을 적어 주세요 (한 번만 적으면 기억해요)';return;}
+  try{localStorage.setItem('memoName',name)}catch(e){}
+  const now=Date.now();let m,id;
+  if(o.id){
+    const old=MEMOS.find(x=>x.id===o.id);if(!old){err.textContent='이미 지워진 메모예요';return;}
+    m={k:old.k,d:old.d,ti:old.ti,txt,by:old.by,c:old.c,eb:name,e:now};id=o.id;
+  }else{
+    m={k:o.key,d:o.date,ti:o.title,txt,by:name,c:now};
+    id='m'+Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');
+  }
+  btn.disabled=true;err.textContent='저장 중...';
+  try{await memoCall({a:'put',id,data:await memoEnc(m)});memoClose();renderMemoPages();}
+  catch(e){btn.disabled=false;err.textContent='저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';}
+}
+async function memoDelete(btn){
+  if(!btn.dataset.sure){
+    btn.dataset.sure='1';btn.textContent='정말 삭제?';btn.classList.add('warnb');
+    setTimeout(()=>{if(btn.isConnected&&!btn.disabled){delete btn.dataset.sure;btn.textContent='삭제';btn.classList.remove('warnb');}},4000);
+    return;
+  }
+  btn.disabled=true;btn.textContent='삭제 중...';
+  try{await memoCall({a:'del',id:btn.dataset.mdel});memoClose();renderMemoPages();}
+  catch(e){btn.disabled=false;delete btn.dataset.sure;btn.textContent='삭제 실패 · 다시';}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-mnew],[data-medit],[data-mdel],[data-msave],[data-mcancel]');if(!b)return;
+  if(b.dataset.mnew!==undefined)memoOpen(b.closest('.bd'),true,{key:b.dataset.mnew,date:b.dataset.mdate,title:b.dataset.mti});
+  else if(b.dataset.medit)memoOpen(b.closest('.memo'),false,{id:b.dataset.medit});
+  else if(b.dataset.mdel)memoDelete(b);
+  else if(b.dataset.msave!==undefined)memoSave(b);
+  else memoClose();
+});
+function legendHTML(){return '<div class="legend">'+Object.keys(CAT).map(k=>'<span class="pill" style="background:'+css(k)+'">'+CAT[k].i+' '+CAT[k].n+'</span>').join('')+'</div>';}
+
+/* ---------- 날씨 (Windy) ---------- */
+// Windy 위젯은 오늘부터 6일치만 보여 줘요. 그 안에 들어온 날은 바로 펼치고, 더 먼 날은 버튼으로 열어요
+const WX=BASE.weather||{},WX_AHEAD=5,wxSel={},wxShow={};
+function wxEmbed(c){return 'https://embed.windy.com/embed.html?type=forecast&location=coordinates&detail=true&detailLat='+c.lat+'&detailLon='+c.lng+'&metricTemp='+encodeURIComponent('°C')+'&metricRain=mm&metricWind='+encodeURIComponent('m/s');}
+// rain = Windy의 '비, 번개' 지도
+function wxSite(c){const ll=[c.lat.toFixed(3),c.lng.toFixed(3)];return 'https://www.windy.com/'+ll.join('/')+'?rain,'+ll.join(',')+',9';}
+function wxHTML(d){
+  const ks=(d.wx||[]).filter(k=>WX[k]),n=daysBetween(homeDate(),d.date);
+  if(!ks.length||n<0)return ''; // 지난 날은 예보가 없어요
+  const sel=wxSel[d.date]||ks[0],c=WX[sel],near=n<=WX_AHEAD,show=near||wxShow[d.date];
+  const from=new Date(d.date+'T00:00:00Z');from.setUTCDate(from.getUTCDate()-WX_AHEAD);
+  const msg=!near?dlabel(d.date)+' 예보는 '+dlabel(from.toISOString().slice(0,10))+'쯤부터 여기에 저절로 나와요.'+(show?' 아래는 오늘부터 6일치 '+c.n+' 날씨예요.':'')
+    :n>0?'표를 옆으로 밀면 '+dlabel(d.date)+' 예보가 나와요.':'';
+  return '<div class="card wx" data-wxd="'+d.date+'"><div class="wh"><b>🌤️ '+esc(c.n)+' 날씨</b>'
+    +(ks.length>1?ks.map(k=>'<button class="chip'+(k===sel?' on':'')+'" data-wxcity="'+k+'">'+esc(WX[k].n)+'</button>').join(''):'')+'</div>'
+    +(msg?'<div class="muted">'+msg+'</div>':'')
+    +(show?'<iframe title="Windy '+esc(c.n)+' 날씨 예보" loading="lazy" src="'+esc(wxEmbed(c))+'"></iframe>':'')
+    +'<div class="dtools">'+(near?'':'<button class="btn gray" data-wxshow>'+(show?'접기':'지금 날씨 보기')+'</button>')
+    +'<a class="btn" target="_blank" rel="noopener" href="'+esc(wxSite(c))+'">Windy에서 비·번개 보기 ↗</a></div></div>';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-wxcity],[data-wxshow]');if(!b)return;
+  const date=b.closest('.wx').dataset.wxd;
+  if(b.dataset.wxcity)wxSel[date]=b.dataset.wxcity;else wxShow[date]=!wxShow[date];
+  const el=$('p-plan').querySelector('.wx[data-wxd="'+date+'"]');if(el)el.outerHTML=wxHTML(DAYS.find(x=>x.date===date));
+  renderToday();
+});
+
+/* ---------- pages ---------- */
+// 오늘 탭에서 보고 있는 날: null = 실제 오늘, 0~9 = DAYS 순서
+let viewIdx=null,wxToday='';
+function realIdx(){const d=todayDay();return d?DAYS.indexOf(d):null;}
+function navDay(step){
+  const ri=realIdx();
+  if(step===0){viewIdx=null;}
+  else{
+    let cur=viewIdx!==null?viewIdx:(ri!==null?ri:(homeDate()<BASE.trip.start?-1:DAYS.length));
+    cur+=step;
+    if(cur<0)viewIdx=(homeDate()<BASE.trip.start)?null:0;
+    else if(cur>=DAYS.length)viewIdx=DAYS.length-1;
+    else viewIdx=cur;
+    if(viewIdx!==null&&viewIdx===ri)viewIdx=null;
+  }
+  renderToday();window.scrollTo(0,0);
+}
+function renderToday(){
+  const start=BASE.trip.start,ri=realIdx();
+  const idx=viewIdx!==null?viewIdx:ri;
+  const isReal=viewIdx===null;
+  let h='',top='',wx='';
+  // 날짜 넘기기 바
+  const navTitle=idx===null?(homeDate()<start?'출발 전':'여행 끝'):dlabel(DAYS[idx].date)+' · '+(idx+1)+'일째';
+  const canPrev=idx===null?false:(idx>0||homeDate()<start);
+  const canNext=idx===null?homeDate()<start:idx<DAYS.length-1;
+  h+='<div class="dnav"><div class="nt">'+esc(navTitle)+(isReal?'':' <span class="badge b-opt">다른 날</span>')+'</div>'
+    +'<div class="ng"><button class="nv" data-nav="-1"'+(canPrev?'':' disabled')+' aria-label="이전 날">◀</button>'
+    +'<button class="nv tdy'+(isReal?'':' on')+'" data-nav="0">오늘</button>'
+    +'<button class="nv" data-nav="1"'+(canNext?'':' disabled')+' aria-label="다음 날">▶</button></div></div>';
+  if(idx===null&&homeDate()<start){
+    h+='<div class="hero"><div class="sm">출발까지</div><div class="big">D-'+daysBetween(homeDate(),start)+'</div><div class="sm">'+dlabel(start)+' '+esc(BASE.trip.depart)+' · '+BASE.trip.people+'명 · '+esc(BASE.trip.length)+' · ▶ 를 누르면 날짜별 일정을 넘겨 볼 수 있어요</div></div>';
+    const todos=sortedTodos().filter(t=>!store['todo#'+t.id]);
+    h+='<h2>✅ 출발 전에 할 일 ('+todos.length+')</h2>';
+    h+=todos.slice(0,5).map(todoHTML).join('')||'<div class="card muted">모두 끝났어요!</div>';
+    if(todos.length>5)h+='<button class="btn gray" data-tab="todo">할 일 전체 보기</button>';
+  }else if(idx!==null){
+    const day=DAYS[idx];
+    h+='<div class="hero"><div class="sm">여행 '+(idx+1)+'일째 · '+dlabel(day.date)+(isReal?' · 오늘':'')+'</div><div class="big">'+esc(day.title)+'</div><div class="sm">'+esc(day.city)+(day.hotel?' · 이날 밤 '+esc(P[day.hotel].n):'')+'</div></div>';
+    top=h;wx=wxHTML(day);
+    h=legendHTML();
+    h+=timelineHTML(day,isReal);
+    if(day.hotel){const ho=BASE.bookings.hotels.find(x=>x.p===day.hotel);if(ho)h+='<h2>🏨 '+(isReal?'오늘':'이날')+' 밤 숙소</h2>'+hotelHTML(ho);}
+    h+='<div class="dtools"><button class="btn" data-map="'+day.date+'">🗺️ 이 날 지도</button></div>'+dayTipsHTML(day);
+  }else{
+    h+='<div class="hero"><div class="big">여행 끝! 🎉</div><div class="sm">모두 수고했어요. ◀ 를 누르면 지난 일정을 볼 수 있어요.</div></div>';
+  }
+  // 1분마다 다시 그려도 날씨 위젯은 새로 불러오지 않게, 내용이 바뀔 때만 갈아 끼워요
+  if(!$('td-wx'))$('p-today').innerHTML='<div id="td-top" style="display:contents"></div><div id="td-wx"></div><div id="td-body"></div>';
+  $('td-top').innerHTML=top;$('td-body').innerHTML=h;
+  if(wx!==wxToday){wxToday=wx;$('td-wx').innerHTML=wx;}
+}
+function renderPlan(){
+  const td=todayDay();
+  let h='<h2>한눈에 보기</h2><div class="card"><table class="ov">';
+  DAYS.forEach(d=>{h+='<tr class="'+(td===d?'today':'')+'"><td>'+dlabel(d.date)+'</td><td>'+esc(d.title)+'<div class="muted small">'+esc(d.city)+'</div></td><td class="muted small">'+(d.hotel?'🏨 '+esc(P[d.hotel].n):(d.date===BASE.trip.end?'🏠 귀가':'✈️ 기내'))+'</td></tr>';});
+  h+='</table></div><h2>날짜별 일정</h2>'+legendHTML()+'<div class="muted small" style="margin:-4px 2px 10px">시간은 모두 현지 시각이에요 (<span style="color:#a15c00;font-weight:700">한국</span> 표시는 한국 시각). 점선 줄은 다음 장소로 가는 방법이에요.</div>';
+  DAYS.forEach(d=>{
+    const open=store['open#'+d.date]!==undefined?store['open#'+d.date]:(td===d);
+    h+='<div class="day'+(td===d?' today':'')+(open?' open':'')+'" id="day-'+d.date+'"><div class="dh" data-toggle="'+d.date+'"><div><div class="d1">'+dlabel(d.date)+' '+esc(d.title)+(td===d?' <span class="badge b-check">오늘</span>':'')+'</div><div class="d2">'+esc(d.city)+(d.hotel?' · 🏨 '+esc(P[d.hotel].n):'')+'</div></div><span>▾</span></div>'
+      +'<div class="dbody">'+wxHTML(d)+timelineHTML(d,td===d)
+      +'<div class="dtools"><button class="btn" data-map="'+d.date+'">🗺️ 이 날 지도</button></div>'+dayTipsHTML(d)+'</div></div>';
+  });
+  $('p-plan').innerHTML=h;
+}
+function hotelHTML(ho){
+  const p=P[ho.p];
+  return '<div class="card bk"><div class="ico">🏨</div><div class="main"><div class="t1">'+esc(p.n)+(ho.st?'<span class="badge '+ST[ho.st][1]+'">'+ST[ho.st][0]+'</span>':'')+'</div>'
+   +'<div class="muted">'+dlabel(ho.in)+' 체크인 → '+dlabel(ho.out)+' 체크아웃 · '+daysBetween(ho.in,ho.out)+'박</div>'
+   +'<div style="margin-top:4px">'+esc(ho.addr)+'</div>'
+   +'<div class="muted small">'+esc(ho.perks)+(ho.cancel?' · '+esc(ho.cancel):'')+'</div>'
+   +(ho.warn?'<div class="warn">⚠️ '+esc(ho.warn)+'</div>':'')
+   +'<div class="dtools"><a class="btn solid" target="_blank" rel="noopener" href="'+mapsDir(p.q,'walk')+'">길찾기</a><a class="btn" href="tel:'+ho.tel.replace(/\s/g,'')+'">📞 '+esc(ho.tel)+'</a></div></div></div>';
+}
+function renderBook(){
+  const B=BASE.bookings;let h='<h2>✈️ 항공</h2>';
+  B.flights.forEach(f=>{h+='<div class="card bk" style="border-left:5px solid var(--flight)"><div class="ico">✈️</div><div class="main"><div class="t1">'+dlabel(f.date)+' · '+esc(f.no)+'<span class="badge b-ok">확정</span></div><div class="route"><span class="tm">'+esc(f.dep)+'</span><span>'+esc(f.from)+' '+esc(f.fromT)+'</span><span class="arrow">→</span><span class="tm">'+esc(f.arr)+'</span><span>'+esc(f.to)+' '+esc(f.toT)+'</span></div><div class="muted small">'+esc(f.note)+'</div></div></div>';});
+  h+='<div class="muted small" style="margin:-2px 4px 8px">'+esc(B.flightNote)+'</div><h2>🚆 기차</h2>';
+  B.trains.forEach(t=>{h+='<div class="card bk" style="border-left:5px solid var(--train)"><div class="ico">🚆</div><div class="main"><div class="t1">'+dlabel(t.date)+' · '+esc(t.no)+'<span class="badge b-ok">확정</span></div><div class="route"><span class="tm">'+esc(t.dep)+'</span><span>'+esc(t.from)+'</span><span class="arrow">→</span><span class="tm">'+esc(t.arr)+'</span><span>'+esc(t.to)+'</span></div><div class="muted small">'+esc(t.cls)+'</div></div></div>';});
+  h+='<div class="muted small" style="margin:-2px 4px 8px">'+esc(B.trainNote)+'</div><h2>🏨 호텔</h2>';
+  B.hotels.forEach(ho=>h+=hotelHTML(ho));
+  h+='<div class="muted small" style="margin:-2px 4px 8px">'+esc(B.hotelNote)+'</div><h2>🎟️ 입장권 · 투어</h2>';
+  B.tickets.forEach(t=>{h+='<div class="card bk" style="border-left:5px solid '+(t.title.indexOf('투어')>=0?'var(--tour)':'var(--visit)')+'"><div class="ico">🎟️</div><div class="main"><div class="t1">'+dlabel(t.date)+' '+esc(t.time)+' · '+esc(t.title)+'<span class="badge '+ST[t.st][1]+'">'+ST[t.st][0]+'</span></div><div>📍 '+esc(t.where)+'</div><div class="muted small">'+esc(t.note)+'</div></div></div>';});
+  $('p-book').innerHTML=h;
+}
+function sortedTodos(){
+  // 마감일이 없는 '가능한 빨리' 항목은 일주일 안 마감처럼 앞쪽에 둬요
+  const d=new Date(homeDate()+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+7);const asap=d.toISOString().slice(0,10);
+  return BASE.todos.slice().sort((a,b)=>(a.due||asap)<(b.due||asap)?-1:(a.due||asap)>(b.due||asap)?1:0);}
+function todoHTML(t){
+  const done=!!store['todo#'+t.id];let due='';
+  if(t.due){const n=daysBetween(homeDate(),t.due);const cls=n<0?'late':n<=7?'soon':'later';due='<span class="due '+cls+'">'+dlabel(t.due)+' · '+(n<0?(-n)+'일 지남':n===0?'오늘':'D-'+n)+'</span>';}
+  else due='<span class="due soon">가능한 빨리</span>';
+  return '<div class="card todo'+(done?' done':'')+'"><input type="checkbox" data-todo="'+t.id+'"'+(done?' checked':'')+'><div style="flex:1"><div class="tt"><b>'+esc(t.title)+'</b></div><div style="margin:3px 0">'+due+'</div><div class="muted small">'+esc(t.note)+'</div>'+(t.link?'<div class="dtools"><a class="btn" target="_blank" rel="noopener" href="'+esc(t.link)+'">바로가기 ↗</a></div>':'')+'</div></div>';
+}
+function renderTodo(){
+  const all=sortedTodos(),left=all.filter(t=>!store['todo#'+t.id]);
+  $('p-todo').innerHTML='<h2>✅ 준비할 일 · 남은 '+left.length+'개</h2>'+all.map(todoHTML).join('');
+}
+function renderInfo(){
+  const I=BASE.info;let h='<h2>🚨 긴급 연락처</h2><div class="card">';
+  I.emergency.forEach(e=>{h+='<div style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="muted small">'+esc(e.label)+'</div><a class="tel" href="tel:'+e.tel.replace(/\s/g,'')+'">'+esc(e.tel)+'</a>'+(e.link?' <a class="btn gray" target="_blank" rel="noopener" href="'+esc(e.link)+'">홈페이지</a>':'')+'</div>';});
+  h+='</div><div class="muted small" style="margin:-2px 4px 10px">여권을 잃어버리면 가까운 경찰서에서 분실 신고서를 받은 뒤 로마 대사관에 연락해요.</div><h2>💡 여행 팁</h2>';
+  I.tips.forEach((t,i)=>{h+='<details class="tip"'+(i===0?' open':'')+'><summary>'+esc(t.h)+'</summary><ul>'+t.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>';});
+  h+='<h2>🎨 색상 안내</h2>'+legendHTML()+'<div class="card small"><div><b>이동 방법 아이콘</b></div><div>'+Object.values(MODE).map(m=>m[0]+' '+m[1]).join(' · ')+'</div><div class="muted" style="margin-top:6px">배지: <span class="badge b-ok">확정</span> 예약 완료 · <span class="badge b-todo">미예약</span> 아직 안 함 · <span class="badge b-check">확인 필요</span> · <span class="badge b-opt">후보</span> 바뀔 수 있음</div></div>';
+  h+='<div class="muted small" style="text-align:center;margin:16px 0">마지막 업데이트 '+esc(BASE.trip.updated)+'</div>';
+  $('p-info').innerHTML=h;
+}
+
+/* ---------- map (구글 마이맵 + 장소 목록) ---------- */
+let mapDay=null,mapFocus=null;
+const MYMAP=BASE.trip.mymap;
+function mapView(pts,focusKey){
+  if(focusKey&&P[focusKey])return {lat:P[focusKey].lat,lng:P[focusKey].lng,z:16};
+  // 한국↔이탈리아 비행이 낀 날: 장소가 많은 쪽(숙소 가중)만 화면에 맞춤
+  const groups=[];
+  pts.forEach(pt=>{const p=P[pt.key];let g=groups.find(g=>Math.abs(g.lng-p.lng)<30);if(!g)groups.push(g={lng:p.lng,ps:[],s:0});g.ps.push(p);g.s+=pt.k==='hotel'?1.5:1;});
+  const sel=groups.length?groups.reduce((x,y)=>y.s>x.s?y:x).ps:[];
+  let a=90,b=-90,c=180,d=-180;
+  sel.forEach(p=>{a=Math.min(a,p.lat);b=Math.max(b,p.lat);c=Math.min(c,p.lng);d=Math.max(d,p.lng);});
+  if(!sel.length){a=b=41.9;c=d=12.5;}
+  const r=$('gmap').getBoundingClientRect(),W=r.width||350,H=Math.max(200,(r.height||440)-60),lat=(a+b)/2;
+  const zl=Math.log2(360*W/(256*Math.max(d-c,0.003)*1.3)),zt=Math.log2(360*H*Math.cos(lat*Math.PI/180)/(256*Math.max(b-a,0.003)*1.3));
+  const z=Math.max(2,Math.min(16,Math.floor(Math.min(zl,zt))));
+  return {lat,lng:(c+d)/2,z};
+}
+function renderMap(){
+  const d=DAYS.find(x=>x.date===mapDay)||DAYS[1];mapDay=d.date;
+  $('mapChips').innerHTML=DAYS.map(x=>'<button class="chip'+(mapDay===x.date?' on':'')+'" data-mapday="'+x.date+'">'+dlabel(x.date)+'</button>').join('');
+  const pts=dayPoints(d),v=mapView(pts,mapFocus);
+  const ll='&ll='+v.lat.toFixed(5)+','+v.lng.toFixed(5)+'&z='+v.z;
+  const mid=(BASE.trip.daymaps||{})[d.date]||MYMAP;
+  const src='https://www.google.com/maps/d/embed?mid='+mid+ll;
+  const fr=$('gmap');if(fr.getAttribute('src')!==src)fr.setAttribute('src',src);
+  $('gmapOpen').href='https://www.google.com/maps/d/viewer?mid='+mid+ll;
+  $('gearthOpen').href=earthMapUrl(mid,v);
+  let h='<div class="muted small" style="margin:2px 2px 8px">'+dlabel(d.date)+' '+esc(d.title)+' · 번호 = 방문 순서 (마이맵 레이어 번호와 같아요)</div>';
+  const isAlt=x=>x.label.indexOf('택1 ')===0;
+  pts.forEach((pt,i)=>{
+    const p=P[pt.key],it=pt.it,arrv=pt.label.indexOf('도착:')===0,c=CAT[pt.k]||CAT.move;
+    const t=it?(arrv?(it.arr||it.e||''):it.t):'';
+    // 그 항목의 첫 장소·택1 후보는 항목의 이동수단(go.m)으로, 같은 항목 안의 다음 장소들은 걸어서
+    const firstOfItem=it&&(pt.key===it.p||isAlt(pt)||(!it.p&&(it.ps||[])[0]===pt.key));
+    const dirMode=!it?'walk':arrv?({train:'train',flight:'taxi'}[it.k]||'walk'):firstOfItem?((it.go&&it.go.m)||'walk'):'walk';
+    // 경로보기: 바로 위 장소 → 이 장소. 택1 후보는 모두 택1 앞 장소에서 출발. 비행 도착은 지상 경로가 없어 숨김
+    let j=i-1;if(isAlt(pt))while(j>=0&&isAlt(pts[j])&&pts[j].it===it)j--;
+    const from=j>=0&&!(arrv&&it.k==='flight')?pts[j]:null;
+    h+='<div class="prow'+(mapFocus===pt.key?' focus':'')+'"><div class="num" style="background:'+css(pt.k)+'">'+(i+1)+'</div>'
+      +'<div class="pm"><div>'+(t?'<b>'+esc(t)+'</b> ':'')+esc(pt.label)+'</div><div class="muted small">'+c.i+' '+c.n+' · '+esc(p.n)+'</div></div>'
+      +'<div class="pa"><button class="btn gray" data-focus="'+pt.key+'">위 지도</button>'
+      +'<a class="btn" target="_blank" rel="noopener" href="'+mapsSearch(p.q||p.n)+'">지도</a>'
+      +'<a class="btn" target="_blank" rel="noopener" href="'+earthUrl(p)+'">어스</a>'
+      +(from?'<a class="btn" target="_blank" rel="noopener" href="'+mapsDir(p.q||p.n,dirMode,q(from.key))+'">경로</a>':'<span class="btn" style="visibility:hidden">경로</span>')
+      +'<a class="btn solid" target="_blank" rel="noopener" href="'+mapsDir(p.q||p.n,dirMode)+'">길찾기</a></div></div>';
+  });
+  $('plist').innerHTML=h;
+}
+function showMap(date,key){
+  mapDay=date||mapDay||(todayDay()||DAYS[1]).date;mapFocus=key||null;
+  setTab('map');renderMap();
+}
+
+/* ---------- tabs & events ---------- */
+const TABS=[['today','🏠','오늘'],['plan','🗓️','일정'],['map','🗺️','지도'],['book','🎫','예약'],['todo','✅','준비'],['info','ℹ️','정보']];
+let tab='today';
+function setTab(t){tab=t;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{sessionStorage.setItem('tab',t)}catch(e){}window.scrollTo(0,0);}
+$('tabs').innerHTML=TABS.map(t=>'<button data-t="'+t[0]+'"><span class="ic">'+t[1]+'</span>'+t[2]+'</button>').join('');
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-t],[data-tab],[data-map],[data-toggle],[data-mapday],[data-openday],[data-focus],[data-nav]');if(!b)return;
+  if(b.dataset.nav!==undefined){navDay(+b.dataset.nav);return;}
+  if(b.dataset.t){if(b.dataset.t==='today'&&tab==='today'){navDay(0);return;}if(b.dataset.t==='map')showMap();else setTab(b.dataset.t);}
+  else if(b.dataset.tab)setTab(b.dataset.tab);
+  else if(b.dataset.map)showMap(b.dataset.map,b.dataset.key);
+  else if(b.dataset.mapday){mapDay=b.dataset.mapday;mapFocus=null;renderMap();}
+  else if(b.dataset.focus){mapFocus=b.dataset.focus;renderMap();window.scrollTo(0,0);}
+  else if(b.dataset.toggle){const el=$('day-'+b.dataset.toggle);el.classList.toggle('open');store['open#'+b.dataset.toggle]=el.classList.contains('open');save();}
+  else if(b.dataset.openday){store['open#'+b.dataset.openday]=true;save();renderPlan();setTab('plan');const el=$('day-'+b.dataset.openday);if(el)el.scrollIntoView();}
+});
+document.addEventListener('change',e=>{
+  const c=e.target;
+  if(c.dataset.done){store[c.dataset.done]=c.checked;save();renderAll();}
+  if(c.dataset.todo){store['todo#'+c.dataset.todo]=c.checked;save();renderAll();}
+});
+function renderClock(){const r=nowRome(),k=nowKST();$('clock').innerHTML=(preview?'<b>미리보기</b> ':'')+'이탈리아 '+r.slice(5,10).replace('-','/')+' '+r.slice(11,16)+'<br>한국 '+k.slice(5,10).replace('-','/')+' '+k.slice(11,16);}
+function renderAll(){renderClock();renderToday();renderPlan();renderBook();renderTodo();renderInfo();if(tab==='map')renderMap();}
+renderAll();
+let t0='today';try{t0=sessionStorage.getItem('tab')||'today'}catch(e){}
+if(t0==='map')showMap();else setTab(t0);
+setInterval(()=>{if(!preview){renderClock();if(tab==='today'&&!memoEditing())renderToday();}},60000);
+// 메모: 처음 열 때, 화면에 다시 돌아올 때, 열어 두면 30초마다 새로 불러와요
+if(memoOn()){
+  memoLoad();
+  setInterval(()=>{if(document.visibilityState==='visible')memoLoad();},30000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')memoLoad();});
+}
+</script>
+</body>
+</html>
