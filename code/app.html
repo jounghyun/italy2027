@@ -126,10 +126,11 @@ details.tip{background:#fff;border-radius:12px;box-shadow:0 1px 2px #0000001a;ma
 details.tip summary{font-weight:700;cursor:pointer}
 details.tip li{margin:5px 0;font-size:14px}
 .tel{font-weight:800;text-decoration:none;color:#1a56b8}
-/* weather (Windy) */
+/* weather */
 .wx .wh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .wx .wh b{margin-right:auto}
 .wx iframe{width:100%;height:187px;border:0;display:block;border-radius:10px;margin-top:8px;background:#e9ecef}
+.wx iframe.vt{height:320px}
 .wx .muted{margin-top:6px}
 /* family memos */
 .memos:empty{display:none}
@@ -425,25 +426,47 @@ document.addEventListener('click',e=>{
 });
 function legendHTML(){return '<div class="legend">'+Object.keys(CAT).map(k=>'<span class="pill" style="background:'+css(k)+'">'+CAT[k].i+' '+CAT[k].n+'</span>').join('')+'</div>';}
 
-/* ---------- 날씨 (Windy) ---------- */
-// Windy 위젯은 오늘부터 6일치만 보여 줘요. 그 안에 들어온 날은 바로 펼치고, 더 먼 날은 버튼으로 열어요
-const WX=BASE.weather||{},WX_AHEAD=5,wxSel={},wxShow={};
+/* ---------- 날씨 (벤투스카이 / Windy) ---------- */
+// data.json의 trip.weatherBy가 "windy"면 Windy 표(5일 뒤까지), 아니면 벤투스카이 비 지도(약 2주 뒤까지)를 보여 줘요
+const WX=BASE.weather||{},WX_WINDY=BASE.trip.weatherBy==='windy',WX_AHEAD=5,wxSel={},wxShow={};
 function wxEmbed(c){return 'https://embed.windy.com/embed.html?type=forecast&location=coordinates&detail=true&detailLat='+c.lat+'&detailLon='+c.lng+'&metricTemp='+encodeURIComponent('°C')+'&metricRain=mm&metricWind='+encodeURIComponent('m/s');}
 // rain = Windy의 '비, 번개' 지도
 function wxSite(c){const ll=[c.lat.toFixed(3),c.lng.toFixed(3)];return 'https://www.windy.com/'+ll.join('/')+'?rain,'+ll.join(',')+',9';}
-function wxHTML(d){
-  const ks=(d.wx||[]).filter(k=>WX[k]),n=daysBetween(homeDate(),d.date);
-  if(!ks.length||n<0)return ''; // 지난 날은 예보가 없어요
-  const sel=wxSel[d.date]||ks[0],c=WX[sel],near=n<=WX_AHEAD,show=near||wxShow[d.date];
+// 벤투스카이 주소의 시각은 세계표준시이고 3시간 단위여야 해요. 안 맞거나 예보가 없는 시각이면 말없이 '오늘' 그림이 나와요
+const VT_STEP=3*36e5,VT_DAYS=14,VT_DELAY=10*36e5;
+function vtTime(d,k){const h=(d.wxh||{})[k];return Math.round((Date.parse(d.date+'T00:00:00Z')+((h===undefined?13:h)-WX[k].utc)*36e5)/VT_STEP)*VT_STEP;}
+function vtEnd(now){return Math.floor((now-VT_DELAY)/864e5)*864e5+VT_DAYS*864e5;} // 지금 나와 있는 예보의 끝
+function vtUrl(host,c,zoom,t){const s=new Date(t).toISOString();
+  return 'https://'+host+'.ventusky.com/?p='+c.lat+';'+c.lng+';'+zoom+'&l=rain-3h&t='+s.slice(0,10).replace(/-/g,'')+'/'+s.slice(11,13)+'&pin='+c.lat+';'+c.lng+';dot;'+encodeURIComponent(c.n);}
+function wxAt(t,off){const s=new Date(t+off*36e5).toISOString();return dlabel(s.slice(0,10))+' '+s.slice(11,16);}
+function vtBody(d,k){
+  const c=WX[k],t=vtTime(d,k),ph=-new Date(t).getTimezoneOffset()/60,gap=ph-c.utc;
+  if(t>vtEnd(Date.now())){
+    const open=Math.ceil((t-VT_DAYS*864e5)/864e5)*864e5+VT_DELAY;
+    return '<div class="muted">아직 예보가 없어요. '+wxAt(open,ph)+'쯤부터 나와요.</div>';
+  }
+  return '<div><b>'+esc(c.n)+' 시각 '+wxAt(t,c.utc)+'</b> 비 예보'+(VT_DAYS*864e5/2<t-Date.now()?' <span class="muted small">(먼 날짜라 바뀔 수 있어요)</span>':'')+'</div>'
+    +'<iframe class="vt" title="벤투스카이 '+esc(c.n)+' 비 예보" loading="lazy" src="'+esc(vtUrl('embed',c,7,t))+'"></iframe>'
+    +'<div class="muted small">'+(gap?'그림 속 시각은 이 휴대폰 시각이라 '+wxAt(t,ph)+'로 보여요 ('+esc(c.n)+'보다 '+Math.abs(gap)+'시간 '+(gap>0?'빨라요':'늦어요')+'). ':'')+'왼쪽 위를 누르면 기온·구름·바람도 볼 수 있어요.</div>'
+    +'<div class="dtools"><a class="btn" target="_blank" rel="noopener" href="'+esc(vtUrl('www',c,8,t))+'">벤투스카이에서 크게 보기 ↗</a></div>';
+}
+function windyBody(d,k,n){
+  const c=WX[k],near=n<=WX_AHEAD,show=near||wxShow[d.date];
   const from=new Date(d.date+'T00:00:00Z');from.setUTCDate(from.getUTCDate()-WX_AHEAD);
   const msg=!near?dlabel(d.date)+' 예보는 '+dlabel(from.toISOString().slice(0,10))+'쯤부터 여기에 저절로 나와요.'+(show?' 아래는 오늘부터 6일치 '+c.n+' 날씨예요.':'')
     :n>0?'표를 옆으로 밀면 '+dlabel(d.date)+' 예보가 나와요.':'';
-  return '<div class="card wx" data-wxd="'+d.date+'"><div class="wh"><b>🌤️ '+esc(c.n)+' 날씨</b>'
-    +(ks.length>1?ks.map(k=>'<button class="chip'+(k===sel?' on':'')+'" data-wxcity="'+k+'">'+esc(WX[k].n)+'</button>').join(''):'')+'</div>'
-    +(msg?'<div class="muted">'+msg+'</div>':'')
+  return (msg?'<div class="muted">'+msg+'</div>':'')
     +(show?'<iframe title="Windy '+esc(c.n)+' 날씨 예보" loading="lazy" src="'+esc(wxEmbed(c))+'"></iframe>':'')
     +'<div class="dtools">'+(near?'':'<button class="btn gray" data-wxshow>'+(show?'접기':'지금 날씨 보기')+'</button>')
-    +'<a class="btn" target="_blank" rel="noopener" href="'+esc(wxSite(c))+'">Windy에서 비·번개 보기 ↗</a></div></div>';
+    +'<a class="btn" target="_blank" rel="noopener" href="'+esc(wxSite(c))+'">Windy에서 비·번개 보기 ↗</a></div>';
+}
+function wxHTML(d){
+  const ks=(d.wx||[]).filter(k=>WX[k]),n=daysBetween(homeDate(),d.date);
+  if(!ks.length||n<0)return ''; // 지난 날은 예보가 없어요
+  const sel=wxSel[d.date]||ks[0];
+  return '<div class="card wx" data-wxd="'+d.date+'"><div class="wh"><b>🌤️ '+esc(WX[sel].n)+' 날씨</b>'
+    +(ks.length>1?ks.map(k=>'<button class="chip'+(k===sel?' on':'')+'" data-wxcity="'+k+'">'+esc(WX[k].n)+'</button>').join(''):'')+'</div>'
+    +(WX_WINDY?windyBody(d,sel,n):vtBody(d,sel))+'</div>';
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-wxcity],[data-wxshow]');if(!b)return;
