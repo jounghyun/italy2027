@@ -131,6 +131,15 @@ details.tip li{margin:5px 0;font-size:14px}
 .wx .wh b{margin-right:auto}
 .wx iframe{width:100%;height:187px;border:0;display:block;border-radius:10px;margin-top:8px;background:#e9ecef}
 .wx iframe.vt{height:320px}
+.wx .ws{margin-top:4px}
+.wx .wi{font-size:18px}
+.wx .wp{margin-top:10px}
+.wt{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px;text-align:center;table-layout:fixed}
+.wt th{font-weight:400;color:#6b7280;text-align:left;width:44px}
+.wt td,.wt th{padding:3px 0;border-top:1px solid #eef0f3}
+.wt tr:first-child td,.wt tr:first-child th{border-top:0;color:#6b7280}
+.wt tr:first-child td{font-size:11px;letter-spacing:-.3px}
+.wt .wet{color:#1a56b8;font-weight:700}
 .wx .muted{margin-top:6px}
 /* family memos */
 .memos:empty{display:none}
@@ -440,16 +449,52 @@ function vtUrl(host,c,zoom,t){const s=new Date(t).toISOString();
   return 'https://'+host+'.ventusky.com/?p='+c.lat+';'+c.lng+';'+zoom+'&l=rain-3h&t='+s.slice(0,10).replace(/-/g,'')+'/'+s.slice(11,13)+'&pin='+c.lat+';'+c.lng+';dot;'+encodeURIComponent(c.n);}
 function wxAt(t,off){const s=new Date(t+off*36e5).toISOString();return dlabel(s.slice(0,10))+' '+s.slice(11,16);}
 function vtBody(d,k){
-  const c=WX[k],t=vtTime(d,k),ph=-new Date(t).getTimezoneOffset()/60,gap=ph-c.utc;
-  if(t>vtEnd(Date.now())){
+  const c=WX[k],t=vtTime(d,k),ph=-new Date(t).getTimezoneOffset()/60,gap=ph-c.utc,om=omReady(d.date),vt=t<=vtEnd(Date.now());
+  if(!om&&!vt)return '<div class="muted">아직 예보가 없어요. '+dlabel(omOpen(d.date))+'쯤부터 숫자가 먼저 나와요.</div>';
+  const far=t-Date.now()>7*864e5?'먼 날짜라 많이 바뀔 수 있어요. ':'';
+  let h=om?'<div class="wn" data-om="'+k+'|'+d.date+'"><div class="muted">숫자 예보를 불러오는 중…</div></div>':'';
+  if(!vt){
     const open=Math.ceil((t-VT_DAYS*864e5)/864e5)*864e5+VT_DELAY;
-    return '<div class="muted">아직 예보가 없어요. '+wxAt(open,ph)+'쯤부터 나와요.</div>';
+    return h+'<div class="muted small">'+far+'비 지도는 '+wxAt(open,ph)+'쯤부터 나와요. 숫자: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></div>';
   }
-  return '<div><b>'+esc(c.n)+' 시각 '+wxAt(t,c.utc)+'</b> 비 예보'+(VT_DAYS*864e5/2<t-Date.now()?' <span class="muted small">(먼 날짜라 바뀔 수 있어요)</span>':'')+'</div>'
+  return h+'<div class="wp"><b>비 지도</b> · '+esc(c.n)+' 시각 '+wxAt(t,c.utc)+'</div>'
     +'<iframe class="vt" title="벤투스카이 '+esc(c.n)+' 비 예보" loading="lazy" src="'+esc(vtUrl('embed',c,7,t))+'"></iframe>'
-    +'<div class="muted small">'+(gap?'그림 속 시각은 이 휴대폰 시각이라 '+wxAt(t,ph)+'로 보여요 ('+esc(c.n)+'보다 '+Math.abs(gap)+'시간 '+(gap>0?'빨라요':'늦어요')+'). ':'')+'왼쪽 위를 누르면 기온·구름·바람도 볼 수 있어요.</div>'
+    +'<div class="muted small">'+(gap?'그림 속 시각은 이 휴대폰 시각이라 '+wxAt(t,ph)+'로 보여요 ('+esc(c.n)+'보다 '+Math.abs(gap)+'시간 '+(gap>0?'빨라요':'늦어요')+'). ':'')+'왼쪽 위를 누르면 기온·구름·바람도 볼 수 있어요. '
+    +far+'숫자(<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>)와 그림은 예보하는 곳이 달라 조금 다를 수 있어요.</div>'
     +'<div class="dtools"><a class="btn" target="_blank" rel="noopener" href="'+esc(vtUrl('www',c,8,t))+'">벤투스카이에서 크게 보기 ↗</a></div>';
 }
+// 숫자 예보 (Open-Meteo): 오늘부터 15일 뒤까지, 시각은 모두 그 도시 현지 시각이에요
+const OM_DAYS=15,OM_KEEP=36e5,OM_RETRY=6e4,omData={};
+const addDays=(date,n)=>new Date(Date.parse(date+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+const omToday=()=>new Date().toISOString().slice(0,10);
+function omOpen(date){return addDays(date,-OM_DAYS);}
+function omReady(date){return omToday()>=omOpen(date);}
+function omIcon(w,h){return w<=1&&h>=18?'🌙':w===0?'☀️':w===1?'🌤️':w===2?'⛅':w===3?'☁️':w<=48?'🌫️':w<=57?'🌦️':w<=67?'🌧️':w<=77?'❄️':w<=82?'🌧️':w<=86?'🌨️':'⛈️';}
+const omMm=v=>String(Math.round(v*10)/10);
+function omHTML(j){
+  const H=j.hourly,D=j.daily,cols=[6,9,12,15,18,21].map(h=>{
+    const now=[h,h+1,h+2],T=now.map(i=>H.temperature_2m[i]).filter(v=>v!=null);
+    // 비의 양은 '그 시각 직전 1시간' 값이라 한 칸 뒤까지 더해요
+    const R=[h+1,h+2,h+3].map(i=>H.precipitation[i]).filter(v=>v!=null),P=now.map(i=>H.precipitation_probability[i]).filter(v=>v!=null),W=now.map(i=>H.weather_code[i]).filter(v=>v!=null);
+    return {h,t:T.length?Math.round(T.reduce((a,b)=>a+b)/T.length)+'°':'-',r:R.length?R.reduce((a,b)=>a+b):0,p:P.length?Math.max(...P):null,w:W.length?omIcon(Math.max(...W),h):''};});
+  const row=(n,f)=>'<tr><th>'+n+'</th>'+cols.map(f).join('')+'</tr>',pr=D.precipitation_probability_max[0];
+  return '<div class="ws"><span class="wi">'+omIcon(D.weather_code[0],12)+'</span> <b>'+Math.round(D.temperature_2m_min[0])+'° / '+Math.round(D.temperature_2m_max[0])+'°</b> · 비 '+omMm(D.precipitation_sum[0])+'mm'+(pr==null?'':' · 비 올 확률 '+pr+'%')+'</div>'
+    +'<table class="wt">'+row('시',x=>'<td>'+x.h+'–'+(x.h+3)+'</td>')+row('',x=>'<td class="wi">'+x.w+'</td>')+row('기온',x=>'<td><b>'+x.t+'</b></td>')
+    +row('비 mm',x=>'<td'+(x.r>=.05?' class="wet"':'')+'>'+omMm(x.r)+'</td>')+row('확률',x=>'<td'+(x.p>=50?' class="wet"':'')+'>'+(x.p==null?'-':x.p+'%')+'</td>')+'</table>';
+}
+function omFill(){ // 지금 화면에 보이는 칸만 받아 와요
+  document.querySelectorAll('.wn[data-om]').forEach(el=>{
+    if(el.offsetParent===null)return;
+    const key=el.dataset.om,s=omData[key]||(omData[key]={at:0}),html=s.html||(s.err?'<div class="muted">숫자 예보를 불러오지 못했어요. 잠시 뒤에 다시 받아 올게요.</div>':'');
+    if(html&&el.dataset.v!==String(s.at)){el.innerHTML=html;el.dataset.v=String(s.at);}
+    if(s.busy||Date.now()-s.at<(s.err?OM_RETRY:OM_KEEP))return;
+    const [k,date]=key.split('|'),c=WX[k],end=addDays(date,1),max=addDays(omToday(),OM_DAYS);s.busy=true;
+    fetch('https://api.open-meteo.com/v1/forecast?latitude='+c.lat+'&longitude='+c.lng+'&hourly=temperature_2m,precipitation,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=auto&start_date='+date+'&end_date='+(end>max?date:end))
+      .then(r=>r.json()).then(j=>{if(!j.daily)throw 0;s.html=omHTML(j);s.err=false;}).catch(()=>{s.err=true;})
+      .then(()=>{s.busy=false;s.at=Date.now();omFill();});
+  });
+}
+document.addEventListener('click',()=>setTimeout(omFill,0));
 function windyBody(d,k,n){
   const c=WX[k],near=n<=WX_AHEAD,show=near||wxShow[d.date];
   const from=new Date(d.date+'T00:00:00Z');from.setUTCDate(from.getUTCDate()-WX_AHEAD);
@@ -527,6 +572,7 @@ function renderToday(){
   if(!$('td-wx'))$('p-today').innerHTML='<div id="td-top" style="display:contents"></div><div id="td-wx"></div><div id="td-body"></div>';
   $('td-top').innerHTML=top;$('td-body').innerHTML=h;
   if(wx!==wxToday){wxToday=wx;$('td-wx').innerHTML=wx;}
+  setTimeout(omFill,0);
 }
 function renderPlan(){
   const td=todayDay();
@@ -664,7 +710,7 @@ function renderAll(){renderClock();renderToday();renderPlan();renderBook();rende
 renderAll();
 let t0='today';try{t0=sessionStorage.getItem('tab')||'today'}catch(e){}
 if(t0==='map')showMap();else setTab(t0);
-setInterval(()=>{if(!preview){renderClock();if(tab==='today'&&!memoEditing())renderToday();}},60000);
+setInterval(()=>{if(!preview){renderClock();if(tab==='today'&&!memoEditing())renderToday();}omFill();},60000);
 // 메모: 처음 열 때, 화면에 다시 돌아올 때, 열어 두면 30초마다 새로 불러와요
 if(memoOn()){
   memoLoad();
