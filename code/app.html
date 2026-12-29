@@ -134,6 +134,9 @@ details.tip li{margin:5px 0;font-size:14px}
 .wx .ws{margin-top:4px}
 .wx .wi{font-size:18px}
 .wx .wp{margin-top:10px}
+.vh{display:flex;gap:5px;margin-top:6px}
+.vh .chip{flex:1;padding:6px 0;text-align:center}
+.vh .chip:disabled{opacity:.4;cursor:default}
 .wt{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px;text-align:center;table-layout:fixed}
 .wt th{font-weight:400;color:#6b7280;text-align:left;width:44px}
 .wt td,.wt th{padding:3px 0;border-top:1px solid #eef0f3}
@@ -443,7 +446,14 @@ function wxEmbed(c){return 'https://embed.windy.com/embed.html?type=forecast&loc
 function wxSite(c){const ll=[c.lat.toFixed(3),c.lng.toFixed(3)];return 'https://www.windy.com/'+ll.join('/')+'?rain,'+ll.join(',')+',9';}
 // 벤투스카이 주소의 시각은 세계표준시이고 3시간 단위여야 해요. 안 맞거나 예보가 없는 시각이면 말없이 '오늘' 그림이 나와요
 const VT_STEP=3*36e5,VT_DAYS=14,VT_DELAY=10*36e5;
-function vtTime(d,k){const h=(d.wxh||{})[k];return Math.round((Date.parse(d.date+'T00:00:00Z')+((h===undefined?13:h)-WX[k].utc)*36e5)/VT_STEP)*VT_STEP;}
+const vtSel={}; // 사용자가 고른 현지 시각
+function vtAt(d,k,h){return Math.round((Date.parse(d.date+'T00:00:00Z')+(h-WX[k].utc)*36e5)/VT_STEP)*VT_STEP;}
+function vtTime(d,k){const s=vtSel[d.date+'|'+k],h=s===undefined?(d.wxh||{})[k]:s;return vtAt(d,k,h===undefined?13:h);}
+// 아침부터 밤까지 현지 시각 버튼 (지도 속 막대는 휴대폰 날짜로만 움직여서 따로 만들어요)
+function vtHours(d,k,t){
+  let s='';const u=WX[k].utc,end=vtEnd(Date.now());
+  for(let h=6;h<24;h++)if((h-u)%3===0){const x=vtAt(d,k,h);s+='<button class="chip'+(x===t?' on':'')+'" data-vth="'+h+'" data-vtk="'+k+'"'+(x>end?' disabled':'')+'>'+h+'시</button>';}
+  return '<div class="vh">'+s+'</div>';}
 function vtEnd(now){return Math.floor((now-VT_DELAY)/864e5)*864e5+VT_DAYS*864e5;} // 지금 나와 있는 예보의 끝
 function vtUrl(host,c,zoom,t){const s=new Date(t).toISOString();
   return 'https://'+host+'.ventusky.com/?p='+c.lat+';'+c.lng+';'+zoom+'&l=rain-3h&t='+s.slice(0,10).replace(/-/g,'')+'/'+s.slice(11,13)+'&pin='+c.lat+';'+c.lng+';dot;'+encodeURIComponent(c.n);}
@@ -457,7 +467,7 @@ function vtBody(d,k){
     const open=Math.ceil((t-VT_DAYS*864e5)/864e5)*864e5+VT_DELAY;
     return h+'<div class="muted small">'+far+'비 지도는 '+wxAt(open,ph)+'쯤부터 나와요. 숫자: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></div>';
   }
-  return h+'<div class="wp"><b>비 지도</b> · '+esc(c.n)+' 시각 '+wxAt(t,c.utc)+'</div>'
+  return h+'<div class="wp"><b>비 지도</b> · '+esc(c.n)+' 시각 '+wxAt(t,c.utc)+'</div>'+vtHours(d,k,t)
     +'<iframe class="vt" title="벤투스카이 '+esc(c.n)+' 비 예보" loading="lazy" src="'+esc(vtUrl('embed',c,7,t))+'"></iframe>'
     +'<div class="muted small">'+(gap?'그림 속 시각은 이 휴대폰 시각이라 '+wxAt(t,ph)+'로 보여요 ('+esc(c.n)+'보다 '+Math.abs(gap)+'시간 '+(gap>0?'빨라요':'늦어요')+'). ':'')+'왼쪽 위를 누르면 기온·구름·바람도 볼 수 있어요. '
     +far+'숫자(<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>)와 그림은 예보하는 곳이 달라 조금 다를 수 있어요.</div>'
@@ -514,11 +524,11 @@ function wxHTML(d){
     +(WX_WINDY?windyBody(d,sel,n):vtBody(d,sel))+'</div>';
 }
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-wxcity],[data-wxshow]');if(!b)return;
+  const b=e.target.closest('[data-wxcity],[data-wxshow],[data-vth]');if(!b)return;
   const date=b.closest('.wx').dataset.wxd;
-  if(b.dataset.wxcity)wxSel[date]=b.dataset.wxcity;else wxShow[date]=!wxShow[date];
+  if(b.dataset.wxcity)wxSel[date]=b.dataset.wxcity;else if(b.dataset.vth)vtSel[date+'|'+b.dataset.vtk]=+b.dataset.vth;else wxShow[date]=!wxShow[date];
   const el=$('p-plan').querySelector('.wx[data-wxd="'+date+'"]');if(el)el.outerHTML=wxHTML(DAYS.find(x=>x.date===date));
-  renderToday();
+  renderToday();omFill();
 });
 
 /* ---------- pages ---------- */
